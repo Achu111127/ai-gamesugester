@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Game Recommendation System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rye&family=Cinzel:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cinzel', serif;
+            background: linear-gradient(135deg, #8B0000 0%, #4a0000 50%, #2d0000 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(139, 0, 0, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(218, 165, 32, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            animation: bgPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            color: #DAA520;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 30px 0;
+        }
+
+        header::after {
+            content: '★ ★ ★';
+            display: block;
+            font-size: 2em;
+            margin-top: 15px;
+            color: #B8860B;
+            animation: starTwinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        header h1 {
+            font-family: 'Rye', cursive;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 
+                3px 3px 6px rgba(0,0,0,0.8),
+                0 0 20px rgba(218, 165, 32, 0.5);
+            animation: titleGlow 3s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 0 0 20px rgba(218, 165, 32, 0.5); }
+            50% { text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 0 0 30px rgba(218, 165, 32, 0.8); }
+        }
+
+        header p {
+            font-size: 1.3em;
+            opacity: 0.9;
+            color: #CD853F;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            letter-spacing: 2px;
+        }
+
+        .filters-section {
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.95) 0%, rgba(101, 67, 33, 0.95) 100%);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.5),
+                inset 0 0 20px rgba(218, 165, 32, 0.1);
+            margin-bottom: 30px;
+            border: 3px solid #8B4513;
+            position: relative;
+            animation: borderPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes borderPulse {
+            0%, 100% { border-color: #8B4513; }
+            50% { border-color: #DAA520; }
+        }
+
+        .filters-section::before {
+            content: '◆';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2em;
+            color: #DAA520;
+            background: #4a0000;
+            padding: 0 15px;
+            border-radius: 50%;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #DAA520;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            font-size: 1.05em;
+            letter-spacing: 1px;
+        }
+
+        .filter-group select {
+            padding: 14px;
+            border: 2px solid #8B4513;
+            border-radius: 8px;
+            font-size: 1em;
+            background: rgba(20, 10, 0, 0.8);
+            color: #DAA520;
+            font-family: 'Cinzel', serif;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: #DAA520;
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .filter-group select:hover {
+            border-color: #CD853F;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border: 3px solid #8B4513;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8B0000 0%, #4a0000 100%);
+            color: #DAA520;
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(218, 165, 32, 0.6);
+            border-color: #DAA520;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #654321 0%, #3d2812 100%);
+            color: #CD853F;
+            box-shadow: 0 5px 20px rgba(101, 67, 33, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+            border-color: #CD853F;
+        }
+
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.9) 0%, rgba(74, 0, 0, 0.9) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border: 2px solid #8B4513;
+            position: relative;
+            overflow: hidden;
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        .stat-card:nth-child(2) { animation-delay: 0.5s; }
+        .stat-card:nth-child(3) { animation-delay: 1s; }
+        .stat-card:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(218, 165, 32, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .stat-card h3 {
+            color: #DAA520;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .stat-card p {
+            color: #CD853F;
+            font-size: 1em;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, rgba(139, 69, 19, 0.95) 0%, rgba(101, 67, 33, 0.95) 100%);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 3px solid #8B4513;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #8B4513;
+        }
+
+        .results-header h2 {
+            color: #DAA520;
+            font-family: 'Rye', cursive;
+            font-size: 2em;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+        }
+
+        .results-count {
+            color: #CD853F;
+            font-weight: 700;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(101, 67, 33, 0.9) 0%, rgba(74, 0, 0, 0.9) 100%);
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.4s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #8B4513;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #8B0000, #DAA520, #8B0000);
+            animation: borderSlide 3s linear infinite;
+        }
+
+        @keyframes borderSlide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(218, 165, 32, 0.4);
+            border-color: #DAA520;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .game-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #DAA520;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            font-family: 'Rye', cursive;
+            letter-spacing: 1px;
+        }
+
+        .game-rating {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #4a0000;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.95em;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+            animation: ratingPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes ratingPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .game-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .meta-badge {
+            padding: 6px 14px;
+            border-radius: 18px;
+            font-size: 0.9em;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .genre-badge {
+            background: rgba(139, 0, 0, 0.8);
+            color: #DAA520;
+            border: 1px solid #8B4513;
+        }
+
+        .platform-badge {
+            background: rgba(101, 67, 33, 0.8);
+            color: #CD853F;
+            border: 1px solid #654321;
+        }
+
+        .game-description {
+            color: #CD853F;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            font-size: 0.95em;
+        }
+
+        .game-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .tag {
+            background: rgba(139, 69, 19, 0.6);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: #DAA520;
+            border: 1px solid #8B4513;
+        }
+
+        .ai-score {
+            background: linear-gradient(135deg, #8B0000 0%, #4a0000 100%);
+            color: #DAA520;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 700;
+            border: 2px solid #8B4513;
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.4);
+            letter-spacing: 1px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.4em;
+            color: #DAA520;
+            animation: loadingPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px;
+            color: #CD853F;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 25px;
+            opacity: 0.4;
+            fill: #8B4513;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .empty-state h3 {
+            color: #DAA520;
+            font-size: 1.6em;
+            margin-bottom: 12px;
+            font-family: 'Rye', cursive;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2d0000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #8B0000, #DAA520);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #DAA520, #8B0000);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 GAME FINDER 🎮</h1>
+            <p>◆ AI-Powered Recommendations ◆</p>
+        </header>
+
+        <div class="stats-section" id="statsSection"></div>
+
+        <div class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="platformFilter">🎯 Platform</label>
+                    <select id="platformFilter">
+                        <option value="any">All Platforms</option>
+                        <option value="Mobile">Mobile</option>
+                        <option value="PC">PC</option>
+                        <option value="Console">Console</option>
+                        <option value="Laptop">Laptop</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="genreFilter">🎨 Genre</label>
+                    <select id="genreFilter">
+                        <option value="any">All Genres</option>
+                        <option value="Action">Action</option>
+                        <option value="Adventure">Adventure</option>
+                        <option value="Shooter">Shooter</option>
+                        <option value="Strategy">Strategy</option>
+                        <option value="Sports">Sports</option>
+                        <option value="Simulation">Simulation</option>
+                        <option value="Racing">Racing</option>
+                        <option value="MOBA">MOBA</option>
+                        <option value="Puzzle">Puzzle</option>
+                        <option value="Party">Party</option>
+                        <option value="Arcade">Arcade</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="moodFilter">😊 Mood/Playstyle</label>
+                    <select id="moodFilter">
+                        <option value="">Any Mood</option>
+                        <option value="Competitive">Competitive</option>
+                        <option value="Relaxed">Relaxed</option>
+                        <option value="Social">Social</option>
+                        <option value="Creative">Creative</option>
+                        <option value="Cozy">Cozy</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="ratingFilter">⭐ Minimum Rating</label>
+                    <select id="ratingFilter">
+                        <option value="0">Any Rating</option>
+                        <option value="4.0">4.0+</option>
+                        <option value="4.5">4.5+</option>
+                        <option value="4.7">4.7+</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="getRecommendations()">🚀 FIND GAMES</button>
+                <button class="btn-secondary" onclick="resetFilters()">🔄 RESET</button>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <h2>🎯 Your Games</h2>
+                <span class="results-count" id="resultsCount">0 games found</span>
+            </div>
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21,6H3A1,1,0,0,0,2,7V17a1,1,0,0,0,1,1H21a1,1,0,0,0,1-1V7A1,1,0,0,0,21,6ZM20,16H4V8H20ZM16,13a1,1,0,1,1,1-1A1,1,0,0,1,16,13Zm-3,0a1,1,0,1,1,1-1A1,1,0,0,1,13,13Z"/>
+                    </svg>
+                    <h3>Click "FIND GAMES" to Begin</h3>
+                    <p>Select your preferences and discover your next adventure</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Load statistics on page load
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const statsHTML = `
+                        <div class="stat-card">
+                            <h3>${data.total_games}</h3>
+                            <p>Total Games</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${data.average_rating}</h3>
+                            <p>Average Rating</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${Object.keys(data.platforms).length}</h3>
+                            <p>Platforms</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>${Object.keys(data.genres).length}</h3>
+                            <p>Genres</p>
+                        </div>
+                    `;
+                    document.getElementById('statsSection').innerHTML = statsHTML;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Get recommendations
+        async function getRecommendations() {
+            const filters = {
+                search: '',
+                platform: document.getElementById('platformFilter').value,
+                genre: document.getElementById('genreFilter').value,
+                mood: document.getElementById('moodFilter').value,
+                minRating: document.getElementById('ratingFilter').value
+            };
+
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '<div class="loading">🎮 Searching for your perfect games...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE}/suggest`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(filters)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayGames(data.recommendations);
+                    document.getElementById('resultsCount').textContent = 
+                        `${data.count} games found`;
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>Error loading games</h3>
+                            <p>${data.error}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Connection Error</h3>
+                        <p>Could not connect to the API. Make sure the backend is running.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Display games
+        function displayGames(games) {
+            const container = document.getElementById('resultsContainer');
+
+            if (games.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21,6H3A1,1,0,0,0,2,7V17a1,1,0,0,0,1,1H21a1,1,0,0,0,1-1V7A1,1,0,0,0,21,6ZM20,16H4V8H20ZM16,13a1,1,0,1,1,1-1A1,1,0,0,1,16,13Zm-3,0a1,1,0,1,1,1-1A1,1,0,0,1,13,13Z"/>
+                        </svg>
+                        <h3>No games found</h3>
+                        <p>Try adjusting your filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const gamesHTML = games.map(game => `
+                <div class="game-card">
+                    <div class="game-header">
+                        <div>
+                            <div class="game-name">${game.name}</div>
+                            <div class="game-meta">
+                                <span class="meta-badge genre-badge">${game.genre}</span>
+                                <span class="meta-badge platform-badge">${game.platform}</span>
+                            </div>
+                        </div>
+                        <div class="game-rating">⭐ ${game.rating}</div>
+                    </div>
+                    <div class="game-description">${game.description}</div>
+                    <div class="game-tags">
+                        ${game.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                    </div>
+                    ${game.ai_score ? `<div class="ai-score">🤖 AI Score: ${game.ai_score}</div>` : ''}
+                </div>
+            `).join('');
+
+            container.innerHTML = `<div class="games-grid">${gamesHTML}</div>`;
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('platformFilter').value = 'any';
+            document.getElementById('genreFilter').value = 'any';
+            document.getElementById('moodFilter').value = '';
+            document.getElementById('ratingFilter').value = '0';
+            
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21,6H3A1,1,0,0,0,2,7V17a1,1,0,0,0,1,1H21a1,1,0,0,0,1-1V7A1,1,0,0,0,21,6ZM20,16H4V8H20ZM16,13a1,1,0,1,1,1-1A1,1,0,0,1,16,13Zm-3,0a1,1,0,1,1,1-1A1,1,0,0,1,13,13Z"/>
+                    </svg>
+                    <h3>Filters Reset!</h3>
+                    <p>Click "FIND GAMES" to start your search</p>
+                </div>
+            `;
+            document.getElementById('resultsCount').textContent = '0 games found';
+        }
+
+        // Load initial data
+        loadStats();
+    </script>
+</body>
+</html>how 
